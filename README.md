@@ -7,8 +7,10 @@ Live at https://ravenpix.com
 
 ## What is on the page
 
+- A landing page with a logo reveal and an "Enter the raven's nest" button
 - A night sky with an animated raven that follows the cursor, reacts to clicks and
   settles in the sun at dawn
+- Raven calls (embedded recordings) and a quiet generated night score, with a sound switch
 - Four project scenes: Flat Earth Paper, The Alien Paper, Ahonak and Change This Button
 - How the studio works, a support link and a contact form that opens an email draft
 
