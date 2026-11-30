@@ -1,20 +1,29 @@
-# RavenPix — Curiosity-Driven Digital Studio
+# RavenPix
 
-Premium single-page landing site for RavenPix, an independent digital studio turning questions into interactive websites, research-style projects, visual experiments, and digital experiences.
+The studio site for RavenPix, an independent digital studio that follows strange
+questions until they become places you can visit.
 
-## Features
-- Scroll-driven particle journey: perched raven to quill to raven head to flying raven
-- - Silhouettes sampled from reference artwork (edge + interior particle layers)
-  - - Inertia-smoothed scroll, motion streaks, cinematic load curtain
-    - - Journey HUD, magnetic buttons, 3D mockup tilt, active nav
-      - - Fully responsive, reduced-motion support, SEO + Open Graph metadata
-       
-        - ## Structure
-        - Single self-contained file: index.html — no build step, no dependencies (Google Fonts from CDN).
-       
-        - ## Deploy
-        - Hosted on GitHub Pages at the custom domain ravenpix.com (see CNAME).
-       
-        - ---
-        RavenPix. Curiosity creates everything.
-        
+Live at https://ravenpix.com
+
+## What is on the page
+
+- A night sky with an animated raven that follows the cursor, reacts to clicks and
+  settles in the sun at dawn
+- Four project scenes: Flat Earth Paper, The Alien Paper, Ahonak and Change This Button
+- How the studio works, a support link and a contact form that opens an email draft
+
+## Structure
+
+One self-contained file, `index.html`. No build step and no dependencies. Fonts load
+from Google Fonts. Logos are embedded in the file.
+
+Two settings sit at the top of the script in `index.html`:
+
+- `CONTACT_EMAIL` is where the contact form sends its draft
+- `SUPPORT_URL` is the Ko-fi link
+
+## Deploy
+
+GitHub Pages, from the `main` branch root. `CNAME` holds the custom domain.
+
+© RavenPix. Curiosity creates everything.
