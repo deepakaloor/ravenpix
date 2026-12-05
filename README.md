@@ -24,6 +24,11 @@ Two settings sit at the top of the script in `index.html`:
 - `CONTACT_EMAIL` is where the contact form sends its draft
 - `SUPPORT_URL` is the Ko-fi link
 
+Google Analytics (property "ravenpix.com", ID `G-WQTEQZCJ7D`) is set in the
+`<head>`. It loads only on ravenpix.com and sets no analytics cookies for visitors
+in the EEA, UK and Switzerland. Custom events: `enter_nest`, `raven_tap`,
+`sound_on`, `sound_off`, `question_sent`.
+
 ## Deploy
 
 GitHub Pages, from the `main` branch root. `CNAME` holds the custom domain.

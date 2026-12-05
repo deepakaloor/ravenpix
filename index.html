@@ -11,6 +11,21 @@
 <meta property="og:title" content="RavenPix" />
 <meta property="og:description" content="We build the places curiosity dreams about." />
 <meta name="twitter:card" content="summary" />
+<!-- Google Analytics (RavenPix, G-WQTEQZCJ7D). Loads only on ravenpix.com. In the EEA, UK and Switzerland no analytics cookies are set. -->
+<script>
+(function () {
+  if (!/(^|\.)ravenpix\.com$/.test(location.hostname)) return;
+  var ID = "G-WQTEQZCJ7D";
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
+  gtag("consent", "default", { analytics_storage: "denied", region: ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"] });
+  gtag("js", new Date());
+  gtag("config", ID);
+  var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID; document.head.appendChild(s);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -143,8 +158,9 @@ h1 i,h2 i{font-style:italic}
 .dawn h2{max-width:14ch}
 .dawn .sun{position:absolute;z-index:1;left:50%;bottom:24%;width:min(36vmin,340px);aspect-ratio:1;margin-left:calc(min(36vmin,340px)/-2);border-radius:50%;background:radial-gradient(circle at 40% 34%,#fffdf0 0,#ffeebd 30%,#ffd085 62%,#f3a35f 100%);box-shadow:inset -14px -18px 46px rgba(214,110,60,.38),0 0 70px 24px rgba(255,220,160,.6),0 0 240px 120px rgba(255,176,120,.36);animation:sunb 7s ease-in-out infinite}
 @keyframes sunb{50%{transform:scale(1.03)}}
-.ask{position:fixed;z-index:4;pointer-events:none;font:italic clamp(20px,2.2vw,28px)/1.2 var(--serif);white-space:nowrap;transform:translate(-50%,-50%);animation:askup 3.4s var(--ease) forwards;text-shadow:0 2px 18px rgba(0,0,0,.35)}
-@keyframes askup{0%{opacity:0;transform:translate(-50%,-20%) scale(.9);filter:blur(6px)}18%{opacity:1;filter:none}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
+.ask{position:fixed;z-index:4;pointer-events:none;font:italic clamp(20px,2.2vw,28px)/1.2 var(--serif);width:max-content;max-width:calc(100vw - 32px);text-align:center;text-wrap:balance;transform:translate(-50%,-50%);animation:askup 3.4s var(--ease) forwards;padding:7px 16px 8px;border-radius:999px;background:rgba(9,12,22,.62);box-shadow:0 8px 30px rgba(0,0,0,.25),inset 0 0 0 1px rgba(236,231,218,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ask.light{background:rgba(255,252,244,.78);box-shadow:0 8px 30px rgba(60,40,10,.18),inset 0 0 0 1px rgba(20,22,28,.1)}
+@keyframes askup{0%{opacity:0;transform:translate(-50%,-30%) scale(.92);filter:blur(6px)}16%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-140%)}}
 .day{background:#f6f1e6;color:var(--ink)}
 section.day{position:relative;padding:clamp(70px,11vh,130px) 0}
 .day .lead{color:var(--ink-dim)}
@@ -493,6 +509,7 @@ const CONTACT_EMAIL = "ravenpixmedia@gmail.com";
 const SUPPORT_URL = "https://ko-fi.com/ravenpixmedia";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const track = (name, params) => { try { if (window.gtag) gtag("event", name, params || {}); } catch (e) {} };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const touch = matchMedia("(hover: none)").matches;
 $("#yr").textContent = new Date().getFullYear();
@@ -546,7 +563,7 @@ function startMusic() {
 }
 const snd = $("#snd");
 snd.addEventListener("click", () => {
-  soundOn = !soundOn; snd.setAttribute("aria-pressed", soundOn); snd.textContent = soundOn ? "Sound on" : "Sound off";
+  soundOn = !soundOn; snd.setAttribute("aria-pressed", soundOn); snd.textContent = soundOn ? "Sound on" : "Sound off"; track(soundOn ? "sound_on" : "sound_off");
   if (!soundOn) { live.forEach(a => a.pause()); live.clear(); }
   if (!AC) { if (soundOn) startMusic(); return; }
   if (soundOn) { AC.resume(); startMusic(); } else { AC.suspend(); live.forEach(a => a.pause()); live.clear(); }
@@ -558,7 +575,7 @@ let gated = true;
 function openNest(quiet) {
   if (!gated) return; gated = false;
   document.body.classList.remove("gated"); $("#gate").classList.add("gone");
-  if (!quiet) { play("caw3", .9); startMusic(); R.boost = 1; }
+  if (!quiet) { play("caw3", .9); startMusic(); R.boost = 1; track("enter_nest"); }
   onScroll();
 }
 $("#enter").addEventListener("click", () => openNest(false));
@@ -584,6 +601,7 @@ $("#qform").addEventListener("submit", e => {
   n.classList.toggle("bad", !n.value.trim()); q.classList.toggle("bad", !q.value.trim());
   if (!n.value.trim() || !q.value.trim()) { $("#formNote").textContent = "A name and a question, please."; return; }
   const href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("A question for the raven, from " + n.value.trim()) + "&body=" + encodeURIComponent(q.value.trim() + "\n\n" + n.value.trim());
+  track("question_sent");
   $("#formNote").textContent = "Opening your email app. If nothing opens, write to " + CONTACT_EMAIL + ".";
   location.href = href;
 });
@@ -619,30 +637,33 @@ addEventListener("scroll", onScroll, { passive: true }); addEventListener("resiz
 
 /* ---- canvases ---- */
 const sc = $("#stars"), sx = sc.getContext("2d"), rc = $("#raven"), rx = rc.getContext("2d");
-let W = 0, H = 0, DPR = 1, stars = [];
+let W = 0, H = 0, DPR = 1, stars = [], starW = 0;
 function size() {
   DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   for (const c of [sc, rc]) { c.width = W * DPR; c.height = H * DPR; }
   sx.setTransform(DPR, 0, 0, DPR, 0, 0); rx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const n = Math.round(Math.min(260, W * H / 5200));
-  stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.25 + .25, p: Math.random() * 6.28, s: .4 + Math.random() * 1.4 }));
+  if (W !== starW) {                         // only a width change makes new stars; a phone's toolbar sliding away does not
+    starW = W; const n = Math.round(Math.min(260, W * Math.max(H, 700) / 5200));
+    stars = Array.from({ length: n }, () => ({ fx: Math.random(), fy: Math.random(), r: Math.random() * 1.25 + .25, p: Math.random() * 6.28, s: .4 + Math.random() * 1.4 }));
+  }
 }
 function drawStars(t) {
   sx.clearRect(0, 0, W, H);
   if (night <= .01) return;
   sx.fillStyle = "#eef1ff";
-  for (const s of stars) { sx.globalAlpha = night * (.25 + .6 * (.5 + .5 * Math.sin(t * s.s + s.p))); sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 6.28); sx.fill(); }
+  for (const s of stars) { sx.globalAlpha = night * (.25 + .6 * (.5 + .5 * Math.sin(t * s.s + s.p))); sx.beginPath(); sx.arc(s.fx * W, s.fy * H, s.r, 0, 6.28); sx.fill(); }
   sx.globalAlpha = 1;
 }
 
 /* ---- the raven ---- */
-const R = { x: -160, y: 300, vx: 0, vy: 0, dir: 1, flip: 1, ph: 0, bank: 0, glide: 0, legs: 0, s: 1, boost: 0 };
+const R = { x: -160, y: 300, vx: 0, vy: 0, dir: 1, flip: 1, ph: 0, fr: 6.5, bank: 0, glide: 0, legs: 0, s: 1, boost: 0, sc: 1, by: 0 };
+const SEED = Math.random() * 100, hitR = () => Math.max(touch ? 64 : 40, (touch ? 115 : 90) * R.sc);
 const sun = $(".dawn .sun"), rings = [];
 const ptr = { x: 0, y: 0, t: -1e9 };
 const feathers = [];
-if (!touch) addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = performance.now(); document.body.style.cursor = Math.hypot(e.clientX - R.x, e.clientY - R.y) < 95 * (R.sc || 1) ? "pointer" : ""; });
+if (!touch) addEventListener("pointermove", e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = performance.now(); document.body.style.cursor = Math.hypot(e.clientX - R.x, e.clientY - R.y) < hitR() ? "pointer" : ""; });
 
-const oc = document.createElement("canvas"), ox = oc.getContext("2d"), OS = 760;
+const oc = document.createElement("canvas"), ox = oc.getContext("2d"); let OS = 400;
 function wing(th, th2, k, dx, dy, near) {
   const Fx = 18 + dx, Fy = -10 + dy, Bx = -30 + dx, By = -3 + dy, L1 = 58 * k, L2 = 98 * k;
   const ex = Fx - .3 * Math.cos(th) * L1 - 6, ey = Fy - Math.sin(th) * L1;       // wrist
@@ -681,6 +702,7 @@ function drawRaven(scale) {
   const th = Math.sin(R.ph) * amp + base, th2 = Math.sin(R.ph - .7) * amp * 1.1 + base * 1.5;
   const dark = night > .5, ink = dark ? "#04060b" : "#0d0f15";
   SHEEN = dark ? ["rgba(96,128,205,.62)", "rgba(60,84,150,.24)", "rgba(132,164,230,.3)"] : ["rgba(120,128,160,.5)", "rgba(90,96,120,.2)", "rgba(190,196,220,.26)"];
+  const need = Math.ceil((460 * scale + 40) / 40) * 40; if (need !== OS) OS = need;
   const px = OS * DPR; if (oc.width !== px) { oc.width = oc.height = px; }
   ox.setTransform(DPR, 0, 0, DPR, 0, 0); ox.clearRect(0, 0, OS, OS);
   ox.save(); ox.translate(OS / 2, OS / 2); ox.scale(R.flip * scale, scale); ox.rotate(R.bank);
@@ -719,13 +741,14 @@ function drawRaven(scale) {
   ox.restore();
   rx.save();
   if (night > .1) { rx.shadowColor = "rgba(176,208,255," + (.85 * night) + ")"; rx.shadowBlur = 9; }
-  rx.drawImage(oc, R.x - OS / 2, R.y - OS / 2, OS, OS);
+  R.by = R.y + Math.sin(R.ph + 1.2) * 3.2 * scale * (1 - R.glide);          // the small lift and drop of each wingbeat
+  rx.drawImage(oc, R.x - OS / 2, R.by - OS / 2, OS, OS);
   rx.restore();
 }
 function drawFeathers(dt) {
   for (let i = feathers.length - 1; i >= 0; i--) {
     const f = feathers[i]; f.a += dt; if (f.a > f.life) { feathers.splice(i, 1); continue; }
-    f.y += (16 + f.s * 10) * dt - scrollV * .02 + (f.vy || 0) * dt; f.x += Math.sin(f.a * 1.6 + f.p) * 22 * dt + (f.vx || 0) * dt; if (f.vx) { f.vx *= .95; f.vy *= .95; } f.r += Math.cos(f.a * 1.6 + f.p) * dt * .9;
+    f.y += (16 + f.s * 10) * dt + (f.vy || 0) * dt; f.x += Math.sin(f.a * 1.6 + f.p) * 22 * dt + (f.vx || 0) * dt; if (f.vx) { f.vx *= .95; f.vy *= .95; } f.r += Math.cos(f.a * 1.6 + f.p) * dt * .9;
     const al = Math.min(1, f.a * 2) * (1 - f.a / f.life);
     rx.save(); rx.translate(f.x, f.y); rx.rotate(f.r); rx.globalAlpha = al * .8;
     rx.fillStyle = night > .5 ? "#1c2740" : "#23262f";
@@ -733,37 +756,42 @@ function drawFeathers(dt) {
     rx.restore();
   }
 }
-let last = 0, drop = 2;
+let last = 0, drop = 2, glideT = 3, gliding = false;
+const ease = (rate, dt) => 1 - Math.exp(-rate * dt);   // frame-rate independent smoothing
 function frame(now) {
   const t = now / 1000, dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
   drawStars(t);
   const narrow = W < 820, baseScale = Math.max(.62, Math.min(1.5, W / 1100 + .22));
   const sr = sun.getBoundingClientRect(), sy = sr.top + sr.height / 2;
   const hover = !gated && sy > H * .2 && sy < H * .82;                    // the sunrise is on screen: go and sit in the sun
-  let gx, gy;
-  if (gated) { gx = W / 2 + Math.cos(t * .75) * Math.min(W * .38, 470); gy = H * .45 + Math.sin(t * .75) * H * .26; }
-  else if (hover) { gx = sr.left + sr.width / 2 - 6; gy = sy + Math.sin(R.ph) * 5; }
-  else if (now - ptr.t < 2600) { gx = ptr.x - 30; gy = ptr.y - 80; }
-  else {
-    gx = W * ((narrow ? .5 : .6) + (narrow ? .3 : .32) * Math.sin(t * .21 + scrollY * .0011));
-    gy = H * ((narrow ? .2 : .3) + (narrow ? .07 : .15) * Math.sin(t * .34 + 1.3));
+  let gx, gy, maxV = (narrow ? 165 : 230) * (reduce ? .6 : 1);
+  if (gated) { gx = W / 2 + Math.cos(t * .6) * Math.min(W * .36, 470); gy = H * .45 + Math.sin(t * .6) * H * .24; }
+  else if (hover) { gx = sr.left + sr.width / 2 - 6; gy = sy; }
+  else if (now - ptr.t < 2600) { gx = ptr.x - 30; gy = ptr.y - 70; }
+  else {                                                                  // a slow, looping drift across most of the screen
+    const a = t * .12 + SEED, b = t * .17 + SEED * 1.7;
+    gx = W * (.5 + (narrow ? .3 : .34) * Math.sin(a) + .06 * Math.sin(b * 2.1));
+    gy = H * ((narrow ? .46 : .42) + (narrow ? .24 : .22) * Math.sin(b) + .05 * Math.sin(a * 2.7));
   }
+  maxV += 380 * R.boost;
   const dx = gx - R.x, dy = gy - R.y, d = Math.hypot(dx, dy) || 1;
-  const want = Math.min(hover ? 520 : 260 + R.boost * 420, d * (hover ? 3 : 1.5)), ax = dx / d * want - R.vx, ay = dy / d * want - R.vy;
-  const grip = hover ? 5 : 1.5 + R.boost * 3;
-  R.vx += ax * dt * grip; R.vy += ay * dt * grip - (hover ? 0 : scrollV * .06 * dt * 8);
+  const speed = Math.min(hover ? 520 : maxV, d * (hover ? 3 : 1.5));
+  const k = ease(hover ? 5 : 1.5 + R.boost * 3, dt);
+  R.vx += (dx / d * speed - R.vx) * k; R.vy += (dy / d * speed - R.vy) * k;
   R.x += R.vx * dt; R.y += R.vy * dt;
   const sp = Math.hypot(R.vx, R.vy), settled = hover && d < 46;
-  if (settled) R.dir = 1; else if (Math.abs(R.vx) > 14) R.dir = Math.sign(R.vx);
-  R.flip += (R.dir - R.flip) * Math.min(1, dt * 7);
-  const bank = settled ? -.2 : Math.max(-.5, Math.min(.5, Math.atan2(R.vy, Math.abs(R.vx) + 60) * .8));
-  R.bank += (bank - R.bank) * Math.min(1, dt * 4);
-  const wantGlide = settled || R.boost > .2 ? 0 : (R.vy > 12 && sp > 60) || (sp < 26) ? (sp < 26 ? .35 : .9) : 0;
-  R.glide += (wantGlide - R.glide) * Math.min(1, dt * 2);
-  R.legs += ((settled ? 1 : 0) - R.legs) * Math.min(1, dt * 3);
-  R.s += ((hover ? Math.min(1.5, sr.width / 250) / baseScale * 1.0 : 1) - R.s) * Math.min(1, dt * 2);
+  if (settled) R.dir = 1; else if (R.vx * R.dir < -35) R.dir = -R.dir;   // only turn round when it is really heading the other way
+  R.flip += (R.dir - R.flip) * ease(5, dt);
+  const bank = settled ? -.15 : Math.max(-.45, Math.min(.45, Math.atan2(R.vy, Math.abs(R.vx) + 80) * .7));
+  R.bank += (bank - R.bank) * ease(3, dt);
+  glideT -= dt; if (glideT < 0) { gliding = !gliding; glideT = gliding ? 1.2 + Math.random() * 1.4 : 2.4 + Math.random() * 3; }
+  const wantGlide = settled || R.boost > .2 ? 0 : R.vy > 45 ? .9 : gliding || reduce ? .85 : 0;   // ravens flap, then coast
+  R.glide += (wantGlide - R.glide) * ease(2, dt);
+  R.legs += ((settled ? 1 : 0) - R.legs) * ease(3, dt);
+  R.s += ((hover ? Math.min(1.5, sr.width / 250) / baseScale : 1) - R.s) * ease(2, dt);
   R.boost *= Math.pow(.25, dt);
-  R.ph += dt * (settled ? 8.5 : (6.2 + Math.min(4, Math.abs(scrollV) * .05) + sp * .006 + R.boost * 7) * (1 - R.glide * .55));
+  R.fr += ((settled ? 8.5 : 6 + sp * .005 + R.boost * 6 + Math.min(2.5, Math.abs(scrollV) * .03)) - R.fr) * ease(3, dt);
+  R.ph += dt * R.fr * (1 - R.glide * .7);
   const scale = baseScale * R.s; R.sc = scale;
   rx.clearRect(0, 0, W, H);
   drop -= dt; if (drop < 0 && R.x > 0 && R.x < W) { drop = 2.2 + Math.random() * 3; feathers.push({ x: R.x - R.dir * 30, y: R.y + 8, a: 0, life: 7, s: .7 + Math.random() * .6, p: Math.random() * 6, r: Math.random() * 3 }); }
@@ -773,32 +801,50 @@ function frame(now) {
   }
   drawFeathers(dt);
   drawRaven(scale);
-  scrollV *= .85;
+  scrollV *= Math.pow(.85, dt * 60);
   requestAnimationFrame(frame);
 }
 size(); addEventListener("resize", size);
 R.y = H * .4;
-if (reduce) { R.x = W * .68; R.y = H * .3; R.ph = .9; R.glide = .8; drawStars(0); drawRaven(Math.max(.62, Math.min(1.5, W / 1100 + .22))); addEventListener("scroll", () => drawStars(0), { passive: true }); }
-else requestAnimationFrame(frame);
+requestAnimationFrame(frame);
 const asks = ["Who drew the first map?", "What is the sky keeping to itself?", "Why do old stories agree?", "What if the edge is real?", "Who is the empty chair for?", "What would you pay for a button?", "Is anyone listening back?", "Where do beliefs come from?", "What did the raven see?", "Why does this idea refuse to die?"];
 let askI = Math.floor(Math.random() * asks.length);
-addEventListener("click", e => {
-  if (e.target.closest("a,button,input,textarea,label,select")) return;
-  if (Math.hypot(e.clientX - R.x, e.clientY - R.y) < 95 * (R.sc || 1)) {          // you clicked the raven itself: it answers back
-    ravenCall(); R.boost = 1; R.vy -= 260; R.vx += (Math.random() - .5) * 300;
-    rings.push({ x: R.x, y: R.y, a: 0 });
-    for (let i = 0; i < 5; i++) { const an = Math.random() * 6.28; feathers.push({ x: R.x, y: R.y, a: 0, life: 4 + Math.random() * 2, s: .6 + Math.random() * .6, p: Math.random() * 6, r: an, vx: Math.cos(an) * 130, vy: Math.sin(an) * 90 - 30 }); }
+function showAsk(x, y) {
+  const el = document.createElement("div"); el.className = "ask"; el.textContent = asks[askI++ % asks.length];
+  el.style.color = night > .5 ? "#ece7da" : "#14161c"; if (night <= .5) el.classList.add("light");
+  el.style.left = x + "px"; el.style.top = y + "px";
+  document.body.appendChild(el);
+  const w = el.offsetWidth, h = el.offsetHeight;                          // keep it fully on screen
+  el.style.left = Math.max(w / 2 + 12, Math.min(W - w / 2 - 12, x)) + "px";
+  el.style.top = Math.max(h / 2 + 84, Math.min(H - h - 24, y)) + "px";
+  setTimeout(() => el.remove(), 3500);
+}
+function tap(e) {
+  if (e.target.closest && e.target.closest("a,button,input,textarea,label,select,summary")) return;
+  const x = e.clientX, y = e.clientY;
+  if (Math.hypot(x - R.x, y - R.by) < hitR()) {                          // the raven itself: it calls, startles and asks
+    ravenCall(); rings.push({ x: R.x, y: R.by, a: 0 }); track("raven_tap");
+    const high = R.by < H * .3;                                            // near the top: ask below it and startle downward
+    showAsk(R.x, high ? R.by + 85 * R.sc : R.by - 75 * R.sc);
+    if (!reduce) { R.boost = 1; R.vy += high ? 170 : -200; R.vx += (Math.random() - .5) * 260; }
+    for (let i = 0; i < 5; i++) { const an = Math.random() * 6.28; feathers.push({ x: R.x, y: R.by, a: 0, life: 4 + Math.random() * 2, s: .6 + Math.random() * .6, p: Math.random() * 6, r: an, vx: Math.cos(an) * 130, vy: Math.sin(an) * 90 - 30 }); }
     return;
   }
-  if (reduce) return;
-  ptr.x = e.clientX + 30; ptr.y = e.clientY + 80; ptr.t = performance.now() + 1600; R.boost = 1;
   if (gated) play(["croak1", "croak2", "croak3"][Math.floor(Math.random() * 3)], .8);
-  rings.push({ x: e.clientX, y: e.clientY, a: 0 });
+  rings.push({ x, y, a: 0 });
+  showAsk(x, y);
+  if (reduce) return;
+  ptr.x = x + 30; ptr.y = y + 70; ptr.t = performance.now() + 1600; R.boost = 1;
   for (let i = 0; i < 7; i++) { const an = Math.random() * 6.28; feathers.push({ x: R.x, y: R.y, a: 0, life: 5 + Math.random() * 2, s: .7 + Math.random() * .7, p: Math.random() * 6, r: an, vx: Math.cos(an) * 150, vy: Math.sin(an) * 110 - 40 }); }
-  const el = document.createElement("div"); el.className = "ask"; el.textContent = asks[askI++ % asks.length];
-  el.style.left = Math.max(150, Math.min(W - 150, e.clientX)) + "px"; el.style.top = e.clientY + "px"; el.style.color = night > .5 ? "#ece7da" : "#14161c";
-  document.body.appendChild(el); setTimeout(() => el.remove(), 3500);
-});
+}
+let down = null;                                                          // a tap is a short press that did not move: scrolling never counts
+addEventListener("pointerdown", e => { if (e.isPrimary) down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });
+addEventListener("pointerup", e => {
+  if (!down || !e.isPrimary) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), held = performance.now() - down.t; down = null;
+  if (moved < 12 && held < 600) tap(e);
+}, { passive: true });
+addEventListener("pointercancel", () => { down = null; });
 if (location.hash.length > 1) openNest(true);
 window.__rv = R;
 }
